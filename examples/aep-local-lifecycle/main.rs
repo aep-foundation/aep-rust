@@ -24,7 +24,7 @@ use bytes::Bytes;
 use ed25519_dalek::SigningKey;
 use futures::FutureExt as _;
 use http::{HeaderMap, HeaderValue, Method, Request, StatusCode, header};
-use http_body_util::{BodyExt as _, Full};
+use http_body_util::Full;
 use serde_json::json;
 use time::{Duration, format_description::well_known::Rfc3339};
 use url::Url;
@@ -225,10 +225,8 @@ impl HttpTransport for ServiceTransport {
         let headers = response.headers().clone();
         let body = response
             .into_body()
-            .collect()
-            .await
-            .map_err(|error| TransportError::new(error.to_string()))?
-            .to_bytes()
+            .into_inner()
+            .unwrap_or_default()
             .to_vec();
         Ok(HttpResponse {
             body,
